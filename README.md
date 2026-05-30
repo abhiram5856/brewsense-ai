@@ -4,18 +4,7 @@ BrewSense AI is a production-ready machine learning platform that applies coffee
 
 ---
 
-## 🎨 Application Screenshots
 
-### 1. Unified Dashboard
-![BrewSense AI Dashboard](docs/assets/dashboard.png)
-
-### 2. Personalized AI Recommendations
-![AI Barista Recommendation Card](docs/assets/recommendation.png)
-
-### 3. SHAP Model Explanations
-![SHAP Feature Importance Analysis](docs/assets/shap_explanation.png)
-
----
 
 ## 🔬 System Architecture Flowchart
 
