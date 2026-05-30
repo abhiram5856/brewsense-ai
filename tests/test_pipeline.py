@@ -111,3 +111,63 @@ def test_recommender():
     flavors = res["expected_flavors"]
     for note, score in flavors.items():
         assert 0 <= score <= 100
+
+def test_explainability_layer():
+    """
+    Validates that the SHAP explainability layer correctly computes feature impacts,
+    formats outputs according to target JSON structure, generates textual reasoning,
+    and exports plot files.
+    """
+    if not os.path.exists("models/satisfaction_model.keras"):
+        pytest.skip("Satisfaction model not trained yet. Run train.py first.")
+        
+    import explainability
+    
+    sample_state = {
+        "Mood": "Tired",
+        "Energy Level": 3,
+        "Stress Level": 4,
+        "Sleep Hours": 4.0,
+        "Time Of Day": "Morning"
+    }
+    
+    sample_coffee = {
+        "Bean Origin": "Brazilian",
+        "Roast Level": "Dark",
+        "Brewing Method": "Espresso",
+        "Milk": "No",
+        "Sugar": "No"
+    }
+    
+    # 1. Run explainability
+    explanation = explainability.explain_recommendation(sample_state, sample_coffee)
+    
+    # Check JSON output structure
+    assert "top_features" in explanation
+    assert len(explanation["top_features"]) > 0
+    
+    first_feat = explanation["top_features"][0]
+    assert "feature" in first_feat
+    assert "clean_feature" in first_feat
+    assert "impact" in first_feat
+    assert isinstance(first_feat["impact"], float)
+    
+    # 2. Check reasoning generation
+    reasoning = explainability.generate_reasoning(explanation)
+    assert isinstance(reasoning, str)
+    assert "influenced by" in reasoning
+    
+    # 3. Check plots are generated
+    temp_plots_dir = "plots_temp_test"
+    try:
+        explainability.save_shap_plots(sample_state, sample_coffee, save_dir=temp_plots_dir)
+        assert os.path.exists(os.path.join(temp_plots_dir, "shap_bar.png"))
+        assert os.path.exists(os.path.join(temp_plots_dir, "shap_summary.png"))
+    finally:
+        # Clean up
+        if os.path.exists(os.path.join(temp_plots_dir, "shap_bar.png")):
+            os.remove(os.path.join(temp_plots_dir, "shap_bar.png"))
+        if os.path.exists(os.path.join(temp_plots_dir, "shap_summary.png")):
+            os.remove(os.path.join(temp_plots_dir, "shap_summary.png"))
+        if os.path.exists(temp_plots_dir):
+            os.rmdir(temp_plots_dir)
