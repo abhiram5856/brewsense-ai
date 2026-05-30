@@ -78,8 +78,8 @@ def init_explainability_engine(model_path="models/satisfaction_model.keras", pre
     X_raw = df[NUMERIC_FEATURES + CATEGORICAL_FEATURES]
     X_processed = _PREPROCESSOR.transform(X_raw)
     
-    # Summarize background dataset using first 100 rows for fast and stable execution
-    background_sample = X_processed[:100]
+    # Summarize background dataset using SHAP kmeans to 10 centroids for instant execution
+    background_sample = shap.kmeans(X_processed, 10)
     
     # 4. Wrap Keras model predict to return flattened results
     def predict_fn(x):
@@ -111,8 +111,8 @@ def explain_recommendation(user_state, recommended_coffee):
     # Preprocess
     X_inst = preprocessor.transform(df_input)
     
-    # 2. Run SHAP computation
-    shap_vals = explainer.shap_values(X_inst, silent=True)
+    # 2. Run SHAP computation (pin nsamples to 200 for sub-second execution speeds)
+    shap_vals = explainer.shap_values(X_inst, nsamples=200, silent=True)
     if isinstance(shap_vals, list):
         shap_vals = shap_vals[0]
         
