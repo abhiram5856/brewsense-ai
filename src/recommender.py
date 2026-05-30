@@ -140,9 +140,16 @@ class AIBaristaRecommender:
             "Citrus": int(round(flavor_preds[5]))
         }
         
+        # Check sleep hygiene guard conditions (Evening + Stressed/Sleep-deprived)
+        sleep_warning = False
+        decaf_recommended = False
+        if user_state["Time Of Day"] == "Evening" and (user_state["Stress Level"] > 7 or user_state["Sleep Hours"] < 5.0):
+            sleep_warning = True
+            decaf_recommended = True
+
         return {
             "recommended_coffee": {
-                "Bean Origin": best_rec["Bean Origin"],
+                "Bean Origin": f"Decaf {best_rec['Bean Origin']}" if decaf_recommended else best_rec["Bean Origin"],
                 "Roast Level": best_rec["Roast Level"],
                 "Brewing Method": best_rec["Brewing Method"],
                 "Milk": best_rec["Milk"],
@@ -150,7 +157,9 @@ class AIBaristaRecommender:
             },
             "expected_satisfaction": float(round(np.clip(best_rec["Expected Satisfaction"], 1.0, 10.0), 1)),
             "expected_flavors": flavor_notes,
-            "optimal_brewing": flavor_params
+            "optimal_brewing": flavor_params,
+            "sleep_warning": sleep_warning,
+            "decaf_recommended": decaf_recommended
         }
 
 def print_recommendation_card(user_state, result):

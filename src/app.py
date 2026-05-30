@@ -218,6 +218,10 @@ if barista:
             expected_sat = res["expected_satisfaction"]
             brew = res["optimal_brewing"]
             
+            # Sleep hygiene guard notice
+            if res.get("sleep_warning"):
+                st.warning("⚠️ Sleep Hygiene Guard: Late night caffeine detected while stressed or sleep-deprived. We recommend using Decaffeinated Beans for this recipe to protect your sleep cycle.")
+            
             # Metric highlight
             st.metric(
                 label="Expected Satisfaction Score", 
@@ -249,6 +253,32 @@ if barista:
                 </ul>
             </div>
             """, unsafe_allow_html=True)
+
+            # Interactive Extraction Timer
+            st.subheader("⏱️ Extraction Timer")
+            method = coffee["Brewing Method"]
+            timer_map = {
+                "Espresso": 30,
+                "Pour Over": 180,
+                "French Press": 240,
+                "Aeropress": 90
+            }
+            
+            if method == "Cold Brew":
+                st.info("❄️ Cold Brew requires 12-24 hours of slow steeping. No active extraction timer necessary!")
+            else:
+                duration = timer_map.get(method, 60)
+                if st.button(f"Start {method} Timer ({duration}s)", use_container_width=True):
+                    import time
+                    timer_placeholder = st.empty()
+                    progress_bar = st.progress(0.0)
+                    for secs_left in range(duration, -1, -1):
+                        mins, secs = divmod(secs_left, 60)
+                        timer_placeholder.markdown(f"⏳ **Extraction Time Remaining**: `{mins:02d}:{secs:02d}`")
+                        progress_bar.progress(float(duration - secs_left) / duration)
+                        time.sleep(1)
+                    timer_placeholder.success("🎉 Extraction Complete! Pour and enjoy your perfect cup of coffee!")
+                    progress_bar.empty()
             
         with col2:
             st.subheader("Flavor Profile Analysis")

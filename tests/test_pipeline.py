@@ -171,3 +171,39 @@ def test_explainability_layer():
             os.remove(os.path.join(temp_plots_dir, "shap_summary.png"))
         if os.path.exists(temp_plots_dir):
             os.rmdir(temp_plots_dir)
+
+def test_sleep_hygiene_guard():
+    """
+    Validates that the recommendation engine triggers the Sleep Hygiene Guard
+    (warning flag, decaf suggestion) under evening stressed/sleep-deprived states.
+    """
+    if not os.path.exists("models/satisfaction_model.keras"):
+        pytest.skip("Recommender models not trained yet.")
+
+    recommender = AIBaristaRecommender()
+
+    # Case A: Evening + Stressed -> Decaf Warning should be Active
+    stressed_evening_state = {
+        "Mood": "Stressed",
+        "Energy Level": 4,
+        "Stress Level": 8,
+        "Sleep Hours": 8.0,
+        "Time Of Day": "Evening"
+    }
+    res_stressed = recommender.recommend(stressed_evening_state)
+    assert res_stressed["sleep_warning"] is True
+    assert res_stressed["decaf_recommended"] is True
+    assert res_stressed["recommended_coffee"]["Bean Origin"].startswith("Decaf ")
+
+    # Case B: Morning + Stressed -> Decaf Warning should NOT be Active (caffeine okay in morning)
+    stressed_morning_state = {
+        "Mood": "Stressed",
+        "Energy Level": 4,
+        "Stress Level": 8,
+        "Sleep Hours": 8.0,
+        "Time Of Day": "Morning"
+    }
+    res_morning = recommender.recommend(stressed_morning_state)
+    assert res_morning["sleep_warning"] is False
+    assert res_morning["decaf_recommended"] is False
+    assert not res_morning["recommended_coffee"]["Bean Origin"].startswith("Decaf ")
