@@ -3,6 +3,14 @@ venv/
 .venv/
 env/
 
+# Environment variables / secrets
+.env
+.env.*
+backend/.env
+frontend/.env.local
+frontend/.env.production
+frontend/.env.development
+
 # Python caching
 __pycache__/
 *.py[cod]
